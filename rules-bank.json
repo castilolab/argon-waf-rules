@@ -1,10 +1,12 @@
 {
  "format": "argon-waf-rules-bank",
  "version": 1,
- "published": "2026-12-07T07:59:22Z",
+ "published": "2026-12-07T10:52:22Z",
  "entries": [
   {
    "id": "cve-2021-44228-log4shell",
+   "reported": "2021-12-10",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Log4Shell - Apache Log4j JNDI injection (CVE-2021-44228)",
@@ -36,6 +38,8 @@
   },
   {
    "id": "cve-2022-22965-spring4shell",
+   "reported": "2022-04-01",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Spring4Shell - Spring Framework class.module (CVE-2022-22965)",
@@ -63,6 +67,8 @@
   },
   {
    "id": "cve-2021-41773-apache-traversal",
+   "reported": "2021-10-05",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Apache HTTP Server 2.4.49/2.4.50 path traversal (CVE-2021-41773, CVE-2021-42013)",
@@ -94,6 +100,8 @@
   },
   {
    "id": "cve-2022-26134-confluence-ognl",
+   "reported": "2022-06-03",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Atlassian Confluence OGNL injection in the URL path (CVE-2022-26134)",
@@ -121,6 +129,8 @@
   },
   {
    "id": "cve-2023-22515-confluence-setup",
+   "reported": "2023-10-04",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Atlassian Confluence broken access control (CVE-2023-22515)",
@@ -148,6 +158,8 @@
   },
   {
    "id": "cve-2017-9841-phpunit",
+   "reported": "2017-06-27",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "high",
    "title": "PHPUnit eval-stdin.php remote code execution (CVE-2017-9841)",
@@ -176,6 +188,8 @@
   },
   {
    "id": "cve-2021-3129-laravel-ignition",
+   "reported": "2021-01-12",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Laravel Ignition debug RCE (CVE-2021-3129)",
@@ -204,6 +218,8 @@
   },
   {
    "id": "cve-2019-19781-citrix",
+   "reported": "2019-12-27",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Citrix ADC / Gateway path traversal (CVE-2019-19781)",
@@ -231,6 +247,8 @@
   },
   {
    "id": "cve-2020-5902-f5-tmui",
+   "reported": "2020-07-01",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "F5 BIG-IP TMUI traversal (CVE-2020-5902)",
@@ -258,6 +276,8 @@
   },
   {
    "id": "cve-2021-34473-proxyshell",
+   "reported": "2021-07-14",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Microsoft Exchange ProxyShell (CVE-2021-34473)",
@@ -285,6 +305,8 @@
   },
   {
    "id": "cve-2024-21887-ivanti",
+   "reported": "2024-01-12",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Ivanti Connect Secure auth bypass + command injection (CVE-2023-46805, CVE-2024-21887)",
@@ -316,6 +338,8 @@
   },
   {
    "id": "cve-2025-29927-nextjs",
+   "reported": "2025-03-21",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Next.js middleware authorization bypass (CVE-2025-29927)",
@@ -344,6 +368,8 @@
   },
   {
    "id": "cve-2024-4577-php-cgi",
+   "reported": "2024-06-09",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "PHP-CGI argument injection (CVE-2024-4577, CVE-2012-1823)",
@@ -375,6 +401,8 @@
   },
   {
    "id": "cve-2017-5638-struts",
+   "reported": "2017-03-11",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Apache Struts OGNL in Content-Type (CVE-2017-5638)",
@@ -402,6 +430,8 @@
   },
   {
    "id": "cve-2014-6271-shellshock",
+   "reported": "2014-09-24",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "high",
    "title": "Shellshock - Bash function definition in headers (CVE-2014-6271)",
@@ -429,6 +459,8 @@
   },
   {
    "id": "cve-2018-7600-drupalgeddon2",
+   "reported": "2018-03-29",
+   "since": "1.4",
    "cat": "Virtual patches (CVE)",
    "sev": "critical",
    "title": "Drupalgeddon 2 - Drupal Form API render arrays (CVE-2018-7600)",
@@ -455,7 +487,152 @@
    }
   },
   {
+   "id": "cve-2026-132165-drupal-installer",
+   "reported": "2026-11-18",
+   "released": "2026-12-07",
+   "cat": "Virtual patches (CVE)",
+   "sev": "critical",
+   "title": "Drupal core installer takeover (CVE-2026-132165, CVE-2026-136716)",
+   "summary": "Blocks the Drupal installer (core/install.php) from the internet - the takeover path attacked since 19 November 2026.",
+   "details": "<p>On a site that is already running, an anonymous visitor could make Drupal re-run (CVE-2026-132165, SA-CORE-2026-017) or resume (CVE-2026-136716, SA-CORE-2026-019) its installation and take the site over or run code. Both are in the CISA list of actively exploited vulnerabilities.</p><p><b>Real fix:</b> Drupal core 10.6.23, 11.3.23, 11.4.14 or later. Drupal also recommends securing the installer on every site, even after updating - this rule does exactly that at the WAF.</p><p>To install a new Drupal site behind the WAF, remove the rule from that website for the duration of the installation.</p>",
+   "fp": "None on a running site. It blocks a fresh Drupal installation through the WAF (see above).",
+   "refs": [
+    {
+     "t": "CVE-2026-132165 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-132165"
+    },
+    {
+     "t": "CVE-2026-136716 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-136716"
+    },
+    {
+     "t": "Drupal SA-CORE-2026-017",
+     "u": "https://www.drupal.org/sa-core-2026-017"
+    },
+    {
+     "t": "Drupal SA-CORE-2026-019",
+     "u": "https://www.drupal.org/sa-core-2026-019"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "Drupal installer blocked (CVE-2026-132165/136716)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)(?:/core/install\\.php|^/install\\.php)(?:/|$)\" \"id:10701,phase:1,deny,status:403,t:none,t:urlDecodeUni,log,msg:'Drupal installer blocked (CVE-2026-132165/136716)',tag:'castilo-bank',tag:'attack-generic',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-87902-wp-template-lfi",
+   "reported": "2026-09-22",
+   "released": "2026-12-07",
+   "cat": "Virtual patches (CVE)",
+   "sev": "critical",
+   "title": "WordPress core page-template file inclusion (CVE-2026-87902)",
+   "summary": "Blocks path traversal and PHP file names in the page-template parameters, and any request for pearcmd.php.",
+   "details": "<p>WordPress 4.7.0 to 7.1.1 let an unauthenticated visitor make page-template resolution include a chosen local <code>.php</code> file; with <code>pearcmd.php</code> on the server this becomes remote code execution. Exploited from the day it was published (22 September 2026) and in the CISA list.</p><p>The rule refuses <code>../</code> (also encoded), absolute paths and <code>.php</code> in <code>pagename</code>, <code>page_template</code> and <code>template</code>, and every request mentioning <code>pearcmd</code>.</p><p><b>Real fix:</b> WordPress 7.1.2 or later. Also remove <code>pearcmd.php</code> from the server and set <code>register_argc_argv = Off</code>.</p>",
+   "fp": "Very low - these parameters hold page slugs or template names, never paths. Not useful on websites that are not WordPress.",
+   "refs": [
+    {
+     "t": "CVE-2026-87902 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-87902"
+    },
+    {
+     "t": "WordPress 7.1.2 release",
+     "u": "https://wordpress.org/documentation/wordpress-version/version-7-1-2/"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "WordPress template inclusion (CVE-2026-87902)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule ARGS:pagename|ARGS:page_template|ARGS:template \"@rx (?i)(?:\\.\\.[/\\\\]|%2e%2e|%252e|^[/\\\\]|\\.ph(?:p\\d?|tml|ar)\\b|pearcmd)\" \"id:10702,phase:2,deny,status:403,t:none,t:urlDecodeUni,log,msg:'WordPress template inclusion (CVE-2026-87902)',tag:'castilo-bank',tag:'attack-lfi',severity:'CRITICAL'\"\nSecRule REQUEST_URI_RAW|ARGS|ARGS_NAMES \"@rx (?i)pearcmd\" \"id:10703,phase:2,deny,status:403,t:none,t:urlDecodeUni,log,msg:'pearcmd.php inclusion attempt (CVE-2026-87902 chain)',tag:'castilo-bank',tag:'attack-lfi',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-119977-wp-upgrade-staging",
+   "reported": "2026-10-28",
+   "released": "2026-12-07",
+   "cat": "Virtual patches (CVE)",
+   "sev": "high",
+   "title": "WordPress core update race - staging folders (CVE-2026-119977)",
+   "summary": "Blocks web requests into WordPress update staging folders (wp-content/upgrade), the window attackers race during a core update.",
+   "details": "<p>WordPress 4.7.0 to 7.1.3 staged a core update in a predictable, web-reachable folder; an attacker who requests files there at the right moment can run code (and replace <code>wp-config.php</code>). In the CISA list since 3 November 2026.</p><p>These folders are only ever used by WordPress itself on the server, never by a browser.</p><p><b>Real fix:</b> WordPress 7.1.4 or later.</p>",
+   "fp": "None - browsers never need these folders.",
+   "refs": [
+    {
+     "t": "CVE-2026-119977 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-119977"
+    },
+    {
+     "t": "WordPress 7.1.4 release",
+     "u": "https://wordpress.org/news/2026/10/wordpress-7-1-4/"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "WordPress update staging folders (CVE-2026-119977)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)/wp-content/upgrade(?:-temp-backup)?/\" \"id:10704,phase:1,deny,status:403,t:none,t:urlDecodeUni,log,msg:'WordPress update staging folder (CVE-2026-119977)',tag:'castilo-bank',tag:'attack-generic',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-109619-php2shell",
+   "reported": "2026-10-21",
+   "released": "2026-12-07",
+   "cat": "Virtual patches (CVE)",
+   "sev": "high",
+   "title": "PHP2Shell extra layer (CVE-2026-109619, CVE-2026-109618) - partial",
+   "summary": "PARTIAL: refuses the session upload-progress field (a confirmed exploit path) and requests with more than 1000 fields. Updating PHP is the fix.",
+   "details": "<p>PHP2Shell is two memory-corruption flaws inside PHP itself (out-of-memory corruption, and a use-after-free of state kept between requests), exploited since late October 2026. No request pattern catches them reliably, so this entry is <b>only an extra layer</b>:</p><ul><li>it refuses requests carrying <code>PHP_SESSION_UPLOAD_PROGRESS</code> - the confirmed path for CVE-2026-109619;</li><li>it refuses requests with more than 1000 parameters - PHP's own default limit, and the kind of oversized, complex body CVE-2026-109618 needs.</li></ul><p><b>Real fix:</b> PHP 8.2.35, 8.3.36, 8.4.27, 8.5.12 or later. Until then set <code>session.upload_progress.enabled = Off</code> and restart the PHP workers.</p>",
+   "fp": "Low. Upload progress bars built on PHP sessions stop working (rare today). Forms with more than 1000 fields are refused - PHP itself drops the extra fields anyway.",
+   "refs": [
+    {
+     "t": "CVE-2026-109619 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-109619"
+    },
+    {
+     "t": "CVE-2026-109618 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-109618"
+    },
+    {
+     "t": "PHP releases",
+     "u": "https://www.php.net/releases/"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "PHP2Shell extra layer (CVE-2026-109618/109619)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule ARGS_NAMES|REQUEST_BODY \"@rx (?i)php_session_upload_progress\" \"id:10705,phase:2,deny,status:403,t:none,log,msg:'PHP session upload-progress field (CVE-2026-109619)',tag:'castilo-bank',tag:'attack-generic',severity:'CRITICAL'\"\nSecRule &ARGS \"@gt 1000\" \"id:10706,phase:2,deny,status:403,t:none,log,msg:'More than 1000 parameters (CVE-2026-109618)',tag:'castilo-bank',tag:'attack-generic',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
    "id": "exposure-dotfiles",
+   "since": "1.4",
    "cat": "Sensitive file exposure",
    "sev": "high",
    "title": "Hide .env, .git and other hidden files",
@@ -479,6 +656,7 @@
   },
   {
    "id": "exposure-backups",
+   "since": "1.4",
    "cat": "Sensitive file exposure",
    "sev": "high",
    "title": "Block backup and database dump files",
@@ -502,6 +680,7 @@
   },
   {
    "id": "exposure-project-files",
+   "since": "1.4",
    "cat": "Sensitive file exposure",
    "sev": "medium",
    "title": "Block project and build files",
@@ -525,6 +704,7 @@
   },
   {
    "id": "exposure-phpinfo-status",
+   "since": "1.4",
    "cat": "Sensitive file exposure",
    "sev": "medium",
    "title": "Block phpinfo and server-status pages",
@@ -549,6 +729,7 @@
   },
   {
    "id": "exposure-actuator",
+   "since": "1.4",
    "cat": "Sensitive file exposure",
    "sev": "high",
    "title": "Hide Spring Boot Actuator and Jolokia",
@@ -573,6 +754,7 @@
   },
   {
    "id": "exposure-db-admin",
+   "since": "1.4",
    "cat": "Sensitive file exposure",
    "sev": "medium",
    "title": "Block database admin tool probes (phpMyAdmin, Adminer)",
@@ -596,6 +778,7 @@
   },
   {
    "id": "wp-xmlrpc",
+   "since": "1.4",
    "cat": "WordPress",
    "sev": "high",
    "title": "Block WordPress xmlrpc.php",
@@ -620,6 +803,7 @@
   },
   {
    "id": "wp-user-enum",
+   "since": "1.4",
    "cat": "WordPress",
    "sev": "medium",
    "title": "Stop WordPress user enumeration",
@@ -643,6 +827,7 @@
   },
   {
    "id": "wp-uploads-php",
+   "since": "1.4",
    "cat": "WordPress",
    "sev": "critical",
    "title": "No PHP execution in uploads",
@@ -666,6 +851,7 @@
   },
   {
    "id": "wp-sensitive-files",
+   "since": "1.4",
    "cat": "WordPress",
    "sev": "high",
    "title": "Block direct access to WordPress internals",
@@ -690,6 +876,7 @@
   },
   {
    "id": "wp-login-office-only",
+   "since": "1.4",
    "cat": "WordPress",
    "sev": "high",
    "title": "WordPress admin only from your office (template)",
@@ -713,6 +900,7 @@
   },
   {
    "id": "bots-vuln-scanners",
+   "since": "1.4",
    "cat": "Bots and scanners",
    "sev": "high",
    "title": "Block vulnerability scanners",
@@ -736,6 +924,7 @@
   },
   {
    "id": "bots-empty-ua",
+   "since": "1.4",
    "cat": "Bots and scanners",
    "sev": "low",
    "title": "Block requests without a User-Agent",
@@ -759,6 +948,7 @@
   },
   {
    "id": "bots-ai-crawlers",
+   "since": "1.4",
    "cat": "Bots and scanners",
    "sev": "low",
    "title": "Block AI training crawlers",
@@ -786,6 +976,7 @@
   },
   {
    "id": "bots-seo-crawlers",
+   "since": "1.4",
    "cat": "Bots and scanners",
    "sev": "low",
    "title": "Block aggressive SEO crawlers",
@@ -809,6 +1000,7 @@
   },
   {
    "id": "proto-trace",
+   "since": "1.4",
    "cat": "Protocol hardening",
    "sev": "medium",
    "title": "Block TRACE, TRACK and CONNECT",
@@ -832,6 +1024,7 @@
   },
   {
    "id": "proto-webdav",
+   "since": "1.4",
    "cat": "Protocol hardening",
    "sev": "medium",
    "title": "Block WebDAV methods",
@@ -855,6 +1048,7 @@
   },
   {
    "id": "proto-methods-allowlist",
+   "since": "1.4",
    "cat": "Protocol hardening",
    "sev": "medium",
    "title": "Allow only GET, HEAD, POST and OPTIONS",
@@ -878,6 +1072,7 @@
   },
   {
    "id": "proto-null-byte",
+   "since": "1.4",
    "cat": "Protocol hardening",
    "sev": "high",
    "title": "Block null bytes in the URL",
@@ -901,6 +1096,7 @@
   },
   {
    "id": "inj-ssrf-metadata",
+   "since": "1.4",
    "cat": "Injection and abuse",
    "sev": "critical",
    "title": "Block SSRF to cloud metadata services",
@@ -924,6 +1120,7 @@
   },
   {
    "id": "inj-prototype-pollution",
+   "since": "1.4",
    "cat": "Injection and abuse",
    "sev": "high",
    "title": "Block JavaScript prototype pollution",
@@ -947,6 +1144,7 @@
   },
   {
    "id": "inj-xxe",
+   "since": "1.4",
    "cat": "Injection and abuse",
    "sev": "high",
    "title": "Block XML external entities (XXE)",
@@ -970,6 +1168,7 @@
   },
   {
    "id": "inj-upload-executables",
+   "since": "1.4",
    "cat": "Injection and abuse",
    "sev": "critical",
    "title": "Block uploads of scripts and executables",
@@ -993,6 +1192,7 @@
   },
   {
    "id": "inj-ssti",
+   "since": "1.4",
    "cat": "Injection and abuse",
    "sev": "medium",
    "title": "Detect server-side template injection (log only)",
@@ -1016,6 +1216,7 @@
   },
   {
    "id": "acl-admin-office-only",
+   "since": "1.4",
    "cat": "Access control",
    "sev": "high",
    "title": "Admin area only from your office (template)",
@@ -1039,6 +1240,7 @@
   },
   {
    "id": "acl-api-no-browser-docs",
+   "since": "1.4",
    "cat": "Access control",
    "sev": "medium",
    "title": "Hide API documentation (Swagger / OpenAPI)",
