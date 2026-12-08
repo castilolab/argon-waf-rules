@@ -1,7 +1,7 @@
 {
  "format": "argon-waf-rules-bank",
  "version": 1,
- "published": "2026-12-07T10:52:22Z",
+ "published": "2026-12-08T12:36:42Z",
  "entries": [
   {
    "id": "cve-2021-44228-log4shell",
@@ -597,16 +597,25 @@
    "id": "cve-2026-109619-php2shell",
    "reported": "2026-10-21",
    "released": "2026-12-07",
+   "revised": "2026-12-08",
    "cat": "Virtual patches (CVE)",
    "sev": "high",
-   "title": "PHP2Shell extra layer (CVE-2026-109619, CVE-2026-109618) - partial",
-   "summary": "PARTIAL: refuses the session upload-progress field (a confirmed exploit path) and requests with more than 1000 fields. Updating PHP is the fix.",
-   "details": "<p>PHP2Shell is two memory-corruption flaws inside PHP itself (out-of-memory corruption, and a use-after-free of state kept between requests), exploited since late October 2026. No request pattern catches them reliably, so this entry is <b>only an extra layer</b>:</p><ul><li>it refuses requests carrying <code>PHP_SESSION_UPLOAD_PROGRESS</code> - the confirmed path for CVE-2026-109619;</li><li>it refuses requests with more than 1000 parameters - PHP's own default limit, and the kind of oversized, complex body CVE-2026-109618 needs.</li></ul><p><b>Real fix:</b> PHP 8.2.35, 8.3.36, 8.4.27, 8.5.12 or later. Until then set <code>session.upload_progress.enabled = Off</code> and restart the PHP workers.</p>",
+   "title": "PHP session upload-progress attacks - PHP2Shell and follow-ups (CVE-2026-109619, CVE-2026-115560, CVE-2026-126714; extra layer for CVE-2026-109618)",
+   "summary": "Refuses the session upload-progress field - the entry point of three PHP flaws - and requests with more than 1000 fields. Updating PHP is still the fix.",
+   "details": "<p>Three PHP flaws are reached through the session upload-progress feature, which copies an attacker-chosen form field into the session:</p><ul><li><b>CVE-2026-109619</b> (PHP2Shell, October 2026) - use-after-free of state kept between requests;</li><li><b>CVE-2026-115560</b> (19 November 2026) - the progress data is written with one session serializer and read with another, giving object injection and code execution;</li><li><b>CVE-2026-126714</b> (19 November 2026) - object injection in ext/session through the same upload-progress data.</li></ul><p>All three need the <code>PHP_SESSION_UPLOAD_PROGRESS</code> field, which this rule refuses, so they are <b>fully covered</b> at the WAF.</p><p><b>CVE-2026-109618</b> (the other half of PHP2Shell, memory corruption with oversized bodies) has no reliable request pattern; for it the rule is <b>only an extra layer</b>: it refuses requests with more than 1000 parameters - PHP's own default limit.</p><p><b>Real fix:</b> PHP 8.2.36, 8.3.37, 8.4.28, 8.5.13 or later. Until then set <code>session.upload_progress.enabled = Off</code> and restart the PHP workers.</p>",
    "fp": "Low. Upload progress bars built on PHP sessions stop working (rare today). Forms with more than 1000 fields are refused - PHP itself drops the extra fields anyway.",
    "refs": [
     {
      "t": "CVE-2026-109619 (NVD)",
      "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-109619"
+    },
+    {
+     "t": "CVE-2026-115560 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-115560"
+    },
+    {
+     "t": "CVE-2026-126714 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-126714"
     },
     {
      "t": "CVE-2026-109618 (NVD)",
@@ -622,11 +631,540 @@
     }
    ],
    "rule": {
-    "name": "PHP2Shell extra layer (CVE-2026-109618/109619)",
+    "name": "PHP session upload-progress attacks (CVE-2026-109619/115560/126714)",
     "kind": "raw",
     "action": "deny",
     "params": {
-     "seclang": "SecRule ARGS_NAMES|REQUEST_BODY \"@rx (?i)php_session_upload_progress\" \"id:10705,phase:2,deny,status:403,t:none,log,msg:'PHP session upload-progress field (CVE-2026-109619)',tag:'castilo-bank',tag:'attack-generic',severity:'CRITICAL'\"\nSecRule &ARGS \"@gt 1000\" \"id:10706,phase:2,deny,status:403,t:none,log,msg:'More than 1000 parameters (CVE-2026-109618)',tag:'castilo-bank',tag:'attack-generic',severity:'CRITICAL'\""
+     "seclang": "SecRule ARGS_NAMES|REQUEST_BODY \"@rx (?i)php_session_upload_progress\" \"id:10705,phase:2,deny,status:403,t:none,log,msg:'PHP session upload-progress field (CVE-2026-109619/115560/126714)',tag:'castilo-bank',tag:'attack-generic',severity:'CRITICAL'\"\nSecRule &ARGS \"@gt 1000\" \"id:10706,phase:2,deny,status:403,t:none,log,msg:'More than 1000 parameters (CVE-2026-109618)',tag:'castilo-bank',tag:'attack-generic',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-1281-ivanti-epmm-fob",
+   "reported": "2026-01-29",
+   "released": "2026-12-08",
+   "cat": "Virtual patches (CVE)",
+   "sev": "critical",
+   "title": "Ivanti EPMM unauthenticated code injection (CVE-2026-1281, CVE-2026-1340)",
+   "summary": "Blocks shell and expression syntax in the Ivanti EPMM /mifs/c/appstore/fob/ and /aftstore/fob/ paths.",
+   "details": "<p>Ivanti Endpoint Manager Mobile (formerly MobileIron Core) passed parts of the <code>/mifs/c/appstore/fob/</code> and <code>/mifs/c/aftstore/fob/</code> request path to a shell script. Attackers put backticks, <code>$(...)</code> or bash array tricks (<code>gPath[...]</code>, <code>theValue</code>) into the path and run commands without logging in. In the CISA list of exploited vulnerabilities since 29 January 2026.</p><p>The rule refuses those paths only when they contain a backtick, <code>$(</code>, <code>[</code>, <code>gPath</code> or <code>theValue</code>, also URL-encoded.</p><p><b>Real fix:</b> Ivanti's EPMM security update of January 2026 (or a later release).</p>",
+   "fp": "None - normal app-store downloads never contain these characters. Not useful on websites that are not Ivanti EPMM.",
+   "refs": [
+    {
+     "t": "CVE-2026-1281 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-1281"
+    },
+    {
+     "t": "CVE-2026-1340 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-1340"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "Ivanti EPMM fob injection (CVE-2026-1281/1340)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_URI \"@rx (?i)/mifs/c/(?:app|aft)store/fob/.*(?:\\x60|\\$\\(|\\[|gpath|thevalue)\" \"id:10707,phase:1,deny,status:403,t:none,t:urlDecodeUni,log,msg:'Ivanti EPMM code injection (CVE-2026-1281/1340)',tag:'castilo-bank',tag:'attack-rce',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-23760-smartermail-reset",
+   "reported": "2026-01-22",
+   "released": "2026-12-08",
+   "cat": "Virtual patches (CVE)",
+   "sev": "critical",
+   "title": "SmarterMail administrator password reset without login (CVE-2026-23760)",
+   "summary": "Blocks force-reset-password requests that ask for a system-administrator reset (IsSysAdmin = true).",
+   "details": "<p>SmarterMail builds before 9511 let anyone reset the password of a system administrator by calling <code>/api/v1/auth/force-reset-password</code> with <code>IsSysAdmin</code> set to true - no old password needed. Ransomware groups used it to take over mail servers; in the CISA list since 26 January 2026.</p><p>Ordinary users can still reset their own passwords; only the administrator variant is refused.</p><p><b>Real fix:</b> SmarterMail build 9511 or later.</p>",
+   "fp": "None - administrators reset their passwords from the management console, not through this call.",
+   "refs": [
+    {
+     "t": "CVE-2026-23760 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-23760"
+    },
+    {
+     "t": "SmarterMail release notes",
+     "u": "https://www.smartertools.com/smartermail/release-notes/current"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "SmarterMail admin reset (CVE-2026-23760)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)/api/v1/auth/force-reset-password\" \"id:10708,phase:2,deny,status:403,t:none,t:urlDecodeUni,log,msg:'SmarterMail admin password reset (CVE-2026-23760)',tag:'castilo-bank',tag:'attack-generic',severity:'CRITICAL',chain\"\n  SecRule ARGS:/(?i)issysadmin$/ \"@rx (?i)^\\s*(?:true|1)\\s*$\""
+    }
+   }
+  },
+  {
+   "id": "cve-2025-68645-zimbra-include",
+   "reported": "2025-12-22",
+   "released": "2026-12-08",
+   "cat": "Virtual patches (CVE)",
+   "sev": "high",
+   "title": "Zimbra Collaboration file inclusion through servlet attributes (CVE-2025-68645)",
+   "summary": "Blocks request parameters named javax.servlet.include.* - used to make Zimbra (and other Java servers) include internal files.",
+   "details": "<p>Zimbra's <code>/h/rest</code> handler copied request parameters into servlet request attributes. A parameter such as <code>javax.servlet.include.servlet_path=/WEB-INF/web.xml</code> made the server include and return files from its own web root. Exploited in the wild; in the CISA list since 22 January 2026.</p><p><code>javax.servlet.include.*</code> are attribute names the Java servlet container sets itself; no browser or client ever sends them, so the rule is safe in front of any Java application.</p><p><b>Real fix:</b> Zimbra 10.0.18 or 10.1.13 or later.</p>",
+   "fp": "None.",
+   "refs": [
+    {
+     "t": "CVE-2025-68645 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2025-68645"
+    },
+    {
+     "t": "Zimbra security center",
+     "u": "https://wiki.zimbra.com/wiki/Security_Center"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "Servlet include attribute in parameters (CVE-2025-68645)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule ARGS_NAMES \"@rx (?i)^javax\\.servlet\\.(?:include|forward)\\.\" \"id:10709,phase:2,deny,status:403,t:none,log,msg:'Servlet include attribute in a parameter (CVE-2025-68645)',tag:'castilo-bank',tag:'attack-lfi',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-39808-fortisandbox-jid",
+   "reported": "2026-04-14",
+   "released": "2026-12-08",
+   "cat": "Virtual patches (CVE)",
+   "sev": "critical",
+   "title": "FortiSandbox command injection in tracer-behavior (CVE-2026-39808)",
+   "summary": "Blocks shell characters in the jid parameter of /fortisandbox/job-detail/tracer-behavior.",
+   "details": "<p>FortiSandbox 4.4.0 to 4.4.8 passed the <code>jid</code> parameter of the job-detail tracer page to a shell, so <code>jid=|(command)|</code> ran commands as root without logging in. Public exploits exist and attacks were seen from June 2026; it is in the CISA list.</p><p><b>Real fix:</b> FortiSandbox 4.4.9 or later. The management interface should never face the internet.</p>",
+   "fp": "None - job ids are plain numbers.",
+   "refs": [
+    {
+     "t": "CVE-2026-39808 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-39808"
+    },
+    {
+     "t": "Fortinet PSIRT advisories",
+     "u": "https://www.fortiguard.com/psirt"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "FortiSandbox jid command injection (CVE-2026-39808)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)/fortisandbox/job-detail/tracer-behavior\" \"id:10710,phase:2,deny,status:403,t:none,t:urlDecodeUni,log,msg:'FortiSandbox jid command injection (CVE-2026-39808)',tag:'castilo-bank',tag:'attack-rce',severity:'CRITICAL',chain\"\n  SecRule ARGS:jid \"@rx [|;&$<>()\\x60\\r\\n]\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-8037-kemp-accessv2",
+   "reported": "2026-06-04",
+   "released": "2026-12-08",
+   "cat": "Virtual patches (CVE)",
+   "sev": "critical",
+   "title": "Progress Kemp LoadMaster API command injection (CVE-2026-8037)",
+   "summary": "Blocks single quotes in apiuser and in the g0...g99 filler fields of the LoadMaster /accessv2 API.",
+   "details": "<p>LoadMaster's <code>/accessv2</code> API placed <code>apiuser</code> inside a single-quoted shell argument. A crafted user name plus dozens of filler fields (<code>g0</code>, <code>g1</code>, ...) carrying <code>'; command #</code> broke out of the quotes and ran commands as root. Also affects ECS Connection Manager and MOVEit WAF. Exploitation started on 29 June 2026; in the CISA list.</p><p><b>Real fix:</b> LoadMaster 7.2.63.2 or 7.2.54.18 (LTSF) or later. Keep the API off the internet.</p>",
+   "fp": "An API user name that really contains a single quote (unusual).",
+   "refs": [
+    {
+     "t": "CVE-2026-8037 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-8037"
+    },
+    {
+     "t": "Progress LoadMaster security bulletin",
+     "u": "https://community.progress.com/s/products/kemp-loadmaster"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "Kemp LoadMaster accessv2 injection (CVE-2026-8037)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)^/accessv2\" \"id:10711,phase:2,deny,status:403,t:none,t:urlDecodeUni,log,msg:'LoadMaster accessv2 command injection (CVE-2026-8037)',tag:'castilo-bank',tag:'attack-rce',severity:'CRITICAL',chain\"\n  SecRule ARGS:/(?i)apiuser$/|ARGS:/(?i)\\bg[0-9]{1,2}$/ \"@rx \\x27\""
+    }
+   }
+  },
+  {
+   "id": "cve-2025-31125-vite-dev-fs",
+   "reported": "2025-03-24",
+   "released": "2026-12-08",
+   "cat": "Virtual patches (CVE)",
+   "sev": "high",
+   "title": "Vite dev server arbitrary file read (CVE-2025-30208, CVE-2025-31125)",
+   "summary": "Blocks /@fs/ and the ?raw?? / ?import&? query tricks used to read any file through an exposed Vite development server.",
+   "details": "<p>A Vite development server published on the internet (often by mistake, with <code>--host</code>) serves files from anywhere on the disk when the URL uses <code>/@fs/</code> and a doubled query such as <code>?raw??</code> or <code>?import&amp;?inline=1.wasm?init</code>. Attackers read <code>.env</code> files and keys this way.</p><p>A production build of a Vite site never uses these URLs.</p><p><b>Real fix:</b> never expose the dev server; update Vite to 6.2.4, 6.1.3, 6.0.13, 5.4.16 or 4.5.11 or later.</p>",
+   "fp": "None for production sites. It also blocks a developer who deliberately publishes a dev server (which is the point).",
+   "refs": [
+    {
+     "t": "CVE-2025-30208 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2025-30208"
+    },
+    {
+     "t": "CVE-2025-31125 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2025-31125"
+    },
+    {
+     "t": "Vite security advisories",
+     "u": "https://github.com/vitejs/vite/security/advisories"
+    }
+   ],
+   "rule": {
+    "name": "Vite dev server file read (CVE-2025-30208/31125)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_URI_RAW \"@rx (?i)(?:/@fs/|%2f@fs%2f|[?&](?:raw|inline|import)(?:[=&][^#]*)?\\?)\" \"id:10712,phase:1,deny,status:403,t:none,log,msg:'Vite dev server file read (CVE-2025-30208/31125)',tag:'castilo-bank',tag:'attack-lfi',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-61511-vbulletin-runmaths",
+   "reported": "2026-07-27",
+   "released": "2026-12-08",
+   "cat": "Virtual patches (CVE)",
+   "sev": "critical",
+   "title": "vBulletin template runMaths eval injection (CVE-2026-61511)",
+   "summary": "Refuses any pagenav[pagenumber] value that is not a plain number - the input that reaches PHP eval().",
+   "details": "<p>vBulletin 5.0.0 to 5.7.5 and 6.0.0 to 6.2.1 passed <code>pagenav[pagenumber]</code> from the AJAX render route into <code>vB5_Template_Runtime::runMaths()</code>, which calls PHP <code>eval()</code>. A public exploit runs code without an account.</p><p>A page number is always digits, so anything else is refused.</p><p><b>Real fix:</b> vBulletin 6.2.2 or the vendor's security patch for your version.</p>",
+   "fp": "None - page numbers are digits.",
+   "refs": [
+    {
+     "t": "CVE-2026-61511 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-61511"
+    },
+    {
+     "t": "SSD advisory",
+     "u": "https://ssd-disclosure.com/vbulletin-runtime-template-runmaths-preauth-rce/"
+    }
+   ],
+   "rule": {
+    "name": "vBulletin runMaths injection (CVE-2026-61511)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule ARGS:/(?i)^pagenav\\[pagenumber\\]$/ \"!@rx ^[0-9]{1,9}$\" \"id:10713,phase:2,deny,status:403,t:none,log,msg:'vBulletin runMaths eval injection (CVE-2026-61511)',tag:'castilo-bank',tag:'attack-php',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-60137-wp-author-not-in",
+   "reported": "2026-07-17",
+   "released": "2026-12-08",
+   "cat": "WordPress",
+   "sev": "high",
+   "title": "WordPress WP_Query author__not_in SQL injection (CVE-2026-60137, wp2shell)",
+   "summary": "Refuses author__not_in values that are not lists of numbers - the SQL injection half of the wp2shell chain.",
+   "details": "<p>WordPress 6.8.0 to 7.0.1 did not clean <code>author__not_in</code> before building SQL, so a plugin or theme that passes visitor input into it allowed SQL injection (for example to read administrator password hashes). Chained with CVE-2026-63030 it gives remote code execution (\"wp2shell\"). In the CISA list.</p><p>Author ids are numbers; the rule allows digits, commas and spaces only.</p><p><b>Real fix:</b> WordPress 6.8.6, 6.9.5 or 7.0.2 or later (pushed as an automatic update).</p>",
+   "fp": "None - the parameter only ever holds author ids.",
+   "refs": [
+    {
+     "t": "CVE-2026-60137 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-60137"
+    },
+    {
+     "t": "WordPress 7.0.2 release",
+     "u": "https://wordpress.org/news/2026/07/wordpress-7-0-2-release/"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "WordPress author__not_in SQLi (CVE-2026-60137)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule ARGS:/(?i)^author__not_in/ \"!@rx ^[0-9,\\s]*$\" \"id:10714,phase:2,deny,status:403,t:none,log,msg:'WordPress author__not_in SQL injection (CVE-2026-60137)',tag:'castilo-bank',tag:'attack-sqli',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-63030-wp-rest-batch",
+   "reported": "2026-07-17",
+   "released": "2026-12-08",
+   "cat": "WordPress",
+   "sev": "critical",
+   "title": "WordPress REST batch route confusion (CVE-2026-63030, wp2shell)",
+   "summary": "Blocks anonymous calls to the REST batch endpoint (/wp-json/batch/v1); the block editor and application passwords keep working.",
+   "details": "<p>WordPress 6.9.0 to 7.0.1 could be tricked through the REST API batch endpoint into running handlers the caller was not allowed to reach; chained with CVE-2026-60137 it gives remote code execution without an account (\"wp2shell\"). In the CISA list.</p><p>The batch endpoint is used by the logged-in block editor, which always sends an <code>X-WP-Nonce</code> header, and by API clients that log in with an <code>Authorization</code> header. The rule refuses batch calls that carry neither - the shape of the anonymous attack.</p><p><b>Real fix:</b> WordPress 6.9.5 or 7.0.2 or later.</p>",
+   "fp": "Very low. A custom front-end script that calls the batch API anonymously would be refused (WordPress itself does not).",
+   "refs": [
+    {
+     "t": "CVE-2026-63030 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-63030"
+    },
+    {
+     "t": "WordPress 7.0.2 release",
+     "u": "https://wordpress.org/news/2026/07/wordpress-7-0-2-release/"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "WordPress anonymous REST batch (CVE-2026-63030)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME|ARGS_GET:rest_route \"@rx (?i)/batch/v1/?$\" \"id:10715,phase:1,deny,status:403,t:none,t:urlDecodeUni,log,msg:'Anonymous WordPress REST batch call (CVE-2026-63030)',tag:'castilo-bank',tag:'attack-generic',severity:'CRITICAL',chain\"\n  SecRule &REQUEST_HEADERS:X-WP-Nonce \"@eq 0\" \"chain\"\n  SecRule &REQUEST_HEADERS:Authorization \"@eq 0\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-119347-nextjs-image-svg",
+   "reported": "2026-11-16",
+   "released": "2026-12-08",
+   "cat": "Virtual patches (CVE)",
+   "sev": "medium",
+   "title": "Next.js image optimizer SVG bypass (CVE-2026-119347) - partial",
+   "summary": "PARTIAL: refuses /_next/image requests whose url is an SVG, a data: or blob: address. Updating Next.js is the fix.",
+   "details": "<p>On self-hosted Next.js 15.0.0 to 15.5.28 and 16.x before 16.4.5, the image optimizer (<code>/_next/image</code>) could be made to process attacker-supplied SVG even with <code>dangerouslyAllowSVG</code> off (the default), which can exhaust the server.</p><p>The rule refuses the direct forms: an <code>url</code> ending in <code>.svg</code>/<code>.svgz</code>, inline <code>data:</code>/<code>blob:</code> addresses and SVG markup. An SVG served under another file name from a remote host you allowed in <code>remotePatterns</code> is not visible to a WAF.</p><p><b>Real fix:</b> Next.js 15.5.29 or 16.4.5 or later.</p>",
+   "fp": "Sites that deliberately optimise SVG files through next/image (needs dangerouslyAllowSVG - rare).",
+   "refs": [
+    {
+     "t": "CVE-2026-119347 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-119347"
+    },
+    {
+     "t": "Next.js November 2026 security release",
+     "u": "https://nextjs.org/blog/november-2026-security-release"
+    }
+   ],
+   "rule": {
+    "name": "Next.js image optimizer SVG (CVE-2026-119347)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)/_next/image$\" \"id:10716,phase:1,deny,status:403,t:none,log,msg:'SVG sent to the Next.js image optimizer (CVE-2026-119347)',tag:'castilo-bank',tag:'attack-generic',severity:'ERROR',chain\"\n  SecRule ARGS_GET:url \"@rx (?i)(?:\\.svgz?(?:$|[?#])|^(?:data|blob):|image/svg|<svg)\""
+    }
+   }
+  },
+  {
+   "id": "cve-2026-119428-phpmyadmin-setup",
+   "reported": "2026-10-30",
+   "released": "2026-12-08",
+   "cat": "Virtual patches (CVE)",
+   "sev": "medium",
+   "title": "phpMyAdmin setup script SSRF (CVE-2026-119428)",
+   "summary": "Blocks phpMyAdmin's setup/validate.php, which can be made to connect to internal addresses.",
+   "details": "<p>phpMyAdmin up to 5.2.3 left <code>setup/validate.php</code> reachable; it can be told to connect to any host and port, so it works as a server-side request forgery tool against your internal network. Rule 10106 already hides phpMyAdmin under its usual folder names; this rule also covers installations served at the root of their own website.</p><p><b>Real fix:</b> the phpMyAdmin release after 5.2.3, and delete the <code>setup/</code> folder after configuration, as the phpMyAdmin documentation says.</p>",
+   "fp": "None - the setup folder is only used once, during installation.",
+   "refs": [
+    {
+     "t": "CVE-2026-119428 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-119428"
+    },
+    {
+     "t": "phpMyAdmin security announcements",
+     "u": "https://www.phpmyadmin.net/security/"
+    }
+   ],
+   "rule": {
+    "name": "phpMyAdmin setup validate.php (CVE-2026-119428)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)/setup/validate\\.php$\" \"id:10717,phase:1,deny,status:403,t:none,t:urlDecodeUni,log,msg:'phpMyAdmin setup validate.php (CVE-2026-119428)',tag:'castilo-bank',tag:'attack-ssrf',severity:'ERROR'\""
+    }
+   }
+  },
+  {
+   "id": "proto-request-content-encoding",
+   "reported": "2026-10-22",
+   "released": "2026-12-08",
+   "cat": "Protocol hardening",
+   "sev": "medium",
+   "title": "Unusual compressed request bodies - Brotli decoder flaw (CVE-2026-111497)",
+   "summary": "LOG FIRST: flags request bodies sent compressed with br (Brotli), zstd or compress, or with stacked encodings.",
+   "details": "<p>A crafted Brotli stream triggers an out-of-bounds write in Google's Brotli decoder (1.0.3 to 1.2.0), which is built into Node.js, Python packages, proxies and appliances. A server that decompresses request bodies can be taken over by one request. In the CISA list since 27 October 2026.</p><p>Browsers never compress what they upload; only some API clients send gzip. The rule therefore flags <code>Content-Encoding</code> values other than plain gzip or deflate on requests. It starts in <b>log</b> mode - switch it to <b>Block</b> once the log shows no legitimate client.</p><p><b>Real fix:</b> Brotli 1.0.10, 1.1.1 or 1.2.1, and the matching Node.js / runtime updates.</p>",
+   "fp": "API clients that really upload Brotli or zstd bodies (rare).",
+   "refs": [
+    {
+     "t": "CVE-2026-111497 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-111497"
+    },
+    {
+     "t": "Node.js October 2026 security releases",
+     "u": "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "Unusual request Content-Encoding (CVE-2026-111497)",
+    "kind": "raw",
+    "action": "log",
+    "params": {
+     "seclang": "SecRule REQUEST_HEADERS:Content-Encoding \"@rx (?i)(?:\\bbr\\b|zstd|compress|,)\" \"id:10718,phase:1,deny,status:403,t:none,log,msg:'Unusual request body encoding (CVE-2026-111497)',tag:'castilo-bank',tag:'attack-protocol',severity:'WARNING'\""
+    }
+   }
+  },
+  {
+   "id": "proto-malformed-base64-auth",
+   "reported": "2026-11-17",
+   "released": "2026-12-08",
+   "cat": "Protocol hardening",
+   "sev": "high",
+   "title": "Malformed Base64 in credentials and tokens - Java4Shell (CVE-2026-114938)",
+   "summary": "LOG FIRST: flags Basic credentials and JSON Web Tokens whose Base64 is malformed (bad characters, bad padding, impossible length).",
+   "details": "<p>Java4Shell abuses Java servers that decode Base64 with a malformed, padded tail - most often in <code>Authorization</code> headers, JSON Web Tokens and WebAuthn data.</p><ul><li>Basic credentials must be canonical Base64 (only A-Z a-z 0-9 + /, padding only at the end, a length the decoder accepts).</li><li>A value that looks like a JWT (<code>eyJ...</code> with three parts) must use the Base64url alphabet with no padding and valid part lengths.</li></ul><p>Tokens from real identity providers always pass these checks. The rule starts in <b>log</b> mode.</p><p><b>Real fix:</b> the Java / framework update named in the CVE advisory.</p>",
+   "fp": "Home-made clients that build Basic credentials or tokens by hand and get the encoding wrong.",
+   "refs": [
+    {
+     "t": "CVE-2026-114938 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-114938"
+    }
+   ],
+   "rule": {
+    "name": "Malformed Base64 credentials (CVE-2026-114938)",
+    "kind": "raw",
+    "action": "log",
+    "params": {
+     "seclang": "SecRule REQUEST_HEADERS:Authorization \"@rx (?i)^basic\\s\" \"id:10719,phase:1,deny,status:403,t:none,log,msg:'Malformed Basic credentials (CVE-2026-114938)',tag:'castilo-bank',tag:'attack-protocol',severity:'CRITICAL',chain\"\n  SecRule REQUEST_HEADERS:Authorization \"!@rx (?i)^basic\\s+(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?\\s*$\"\nSecRule REQUEST_HEADERS:Authorization|REQUEST_COOKIES|ARGS \"@rx ^(?i:bearer\\s+)?eyJ[^.\\s]{4,}\\.[^.\\s]*\\.[^.\\s]*$\" \"id:10720,phase:2,deny,status:403,t:none,log,msg:'Malformed JSON Web Token (CVE-2026-114938)',tag:'castilo-bank',tag:'attack-protocol',severity:'CRITICAL',chain\"\n  SecRule MATCHED_VAR \"!@rx ^(?i:bearer\\s+)?(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?\\.(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?\\.(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$\""
+    }
+   }
+  },
+  {
+   "id": "proto-csp-in-request",
+   "released": "2026-12-08",
+   "cat": "Protocol hardening",
+   "sev": "low",
+   "title": "Content-Security-Policy header sent by a client",
+   "summary": "LOG FIRST: flags requests that carry a Content-Security-Policy header - a response header no browser ever sends.",
+   "details": "<p><code>Content-Security-Policy</code> (and its <code>-Report-Only</code> form) is set by servers on responses. A request carrying it comes from a tool, usually one probing for header-reflection or cache-poisoning bugs, where a reflected policy can switch off the site's own script protection.</p><p>Starts in <b>log</b> mode.</p>",
+   "fp": "None from browsers. Some test tools send it on purpose.",
+   "refs": [
+    {
+     "t": "MDN: Content-Security-Policy",
+     "u": "https://developer.mozilla.org/docs/Web/HTTP/Headers/Content-Security-Policy"
+    }
+   ],
+   "rule": {
+    "name": "Content-Security-Policy in a request",
+    "kind": "raw",
+    "action": "log",
+    "params": {
+     "seclang": "SecRule REQUEST_HEADERS_NAMES \"@rx (?i)^content-security-policy(?:-report-only)?$\" \"id:10721,phase:1,deny,status:403,t:none,log,msg:'Content-Security-Policy header in a request',tag:'castilo-bank',tag:'attack-protocol',severity:'NOTICE'\""
+    }
+   }
+  },
+  {
+   "id": "inj-param-pollution-sensitive",
+   "released": "2026-12-08",
+   "cat": "Injection and abuse",
+   "sev": "medium",
+   "title": "Duplicated account, payment and redirect parameters (parameter pollution)",
+   "summary": "LOG FIRST: flags requests that send the same sensitive parameter twice (id, email, role, amount, price, redirect, token ...).",
+   "details": "<p>When a parameter appears twice, the WAF, the framework and the application may each read a different copy - the classic trick to change a role, an amount or a redirect target after the checks are done.</p><p>The OWASP CRS has a general version of this check (rule 921180) only at paranoia level 3, where it flags every repeated field. This entry covers just the fields that matter, at normal paranoia, in the query string and in form bodies. Array fields (<code>name[]</code>) are not affected. Starts in <b>log</b> mode.</p>",
+   "fp": "Forms that legitimately repeat one of these names without [] (uncommon).",
+   "refs": [
+    {
+     "t": "OWASP WSTG - HTTP parameter pollution",
+     "u": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/04-Testing_for_HTTP_Parameter_Pollution"
+    }
+   ],
+   "rule": {
+    "name": "Duplicated sensitive parameter",
+    "kind": "raw",
+    "action": "log",
+    "params": {
+     "seclang": "SecRule QUERY_STRING|REQUEST_BODY \"@rx (?i)(?:^|&)(?:id=.*&id=|uid=.*&uid=|user=.*&user=|username=.*&username=|user_id=.*&user_id=|userid=.*&userid=|email=.*&email=|role=.*&role=|admin=.*&admin=|is_admin=.*&is_admin=|account_id=.*&account_id=|amount=.*&amount=|price=.*&price=|total=.*&total=|currency=.*&currency=|quantity=.*&quantity=|redirect=.*&redirect=|redirect_uri=.*&redirect_uri=|redirect_url=.*&redirect_url=|return_url=.*&return_url=|returnto=.*&returnto=|next=.*&next=|callback=.*&callback=|token=.*&token=)\" \"id:10722,phase:2,deny,status:403,t:none,log,msg:'Sensitive parameter sent twice (parameter pollution)',tag:'castilo-bank',tag:'attack-protocol',severity:'WARNING'\""
+    }
+   }
+  },
+  {
+   "id": "dlp-secrets-in-responses",
+   "released": "2026-12-08",
+   "cat": "Data leak prevention",
+   "sev": "high",
+   "title": "Secrets in responses - private keys, cloud and API keys, .env contents",
+   "summary": "LOG FIRST: inspects HTML, text, JSON and XML responses for private keys, AWS / GitHub / Slack / Google / Stripe keys and .env lines.",
+   "details": "<p>Looks at what your website sends back and logs any response that contains:</p><ul><li>a private key block (<code>-----BEGIN ... PRIVATE KEY</code>);</li><li>AWS access keys (<code>AKIA</code>/<code>ASIA</code>...), GitHub tokens (<code>ghp_</code>, <code>github_pat_</code> ...), Slack tokens (<code>xox?-</code>), Google API keys (<code>AIza</code>...), Stripe live secret keys (<code>sk_live_</code>);</li><li><code>.env</code> lines such as <code>APP_KEY=base64:</code> or <code>DB_PASSWORD=</code>.</li></ul><p>The OWASP CRS checks responses for database, PHP, Java and IIS error messages but not for credentials.</p><p><b>How it works:</b> response inspection is switched on only for requests to the websites using this entry (up to the first 512 KB of each response). While it is on, the CRS response checks also run; this entry keeps them from blocking (log only). Responses that the backend already compressed cannot be inspected.</p>",
+   "fp": "Documentation pages that show example keys (e.g. AKIAIOSFODNN7EXAMPLE). Log only by default.",
+   "refs": [
+    {
+     "t": "OWASP Top 10: A02 Cryptographic Failures",
+     "u": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+    }
+   ],
+   "rule": {
+    "name": "Secrets in responses",
+    "kind": "raw",
+    "action": "log",
+    "params": {
+     "seclang": "SecResponseBodyMimeType text/plain text/html text/xml application/json application/xml\nSecAction \"id:10723,phase:1,pass,nolog,t:none,ctl:responseBodyAccess=On,ctl:ruleRemoveById=959100\"\nSecRule RESPONSE_BODY \"@rx (?:-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY|\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b|\\bgh[pousr]_[A-Za-z0-9]{36}\\b|\\bgithub_pat_[A-Za-z0-9_]{60,}|\\bxox[abposr]-[A-Za-z0-9-]{10,}|\\bAIza[0-9A-Za-z_-]{35}\\b|\\bsk_live_[0-9A-Za-z]{24,}|(?m:^\\s*(?:APP_KEY=base64:|DB_PASSWORD=\\S|AWS_SECRET_ACCESS_KEY=\\S)))\" \"id:10724,phase:4,deny,status:403,t:none,log,msg:'Secret or key in a response',tag:'castilo-bank',tag:'attack-disclosure',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "dlp-card-numbers-in-responses",
+   "released": "2026-12-08",
+   "cat": "Data leak prevention",
+   "sev": "high",
+   "title": "Payment card numbers in responses",
+   "summary": "LOG FIRST: inspects responses for full Visa, Mastercard, Amex, Discover and JCB numbers written in groups or in card-number fields.",
+   "details": "<p>A full card number in a page or API response is a PCI DSS breach (only the last four digits may be shown). The rule looks for:</p><ul><li>card numbers written in groups of four (<code>4111 1111 1111 1111</code>, with spaces or dashes);</li><li>any full number in a field named like a card number (<code>card_number</code>, <code>cc_number</code>, <code>pan</code> ...).</li></ul><p>The WAF engine cannot run the Luhn check, so a long reference number that happens to look like a card can be logged - which is why this rule only logs by default.</p><p>Response inspection works as described in \"Secrets in responses\".</p>",
+   "fp": "Long order or reference numbers that start like a card number and are printed in groups of four.",
+   "refs": [
+    {
+     "t": "PCI DSS requirement 3.4 (PAN display)",
+     "u": "https://www.pcisecuritystandards.org/"
+    }
+   ],
+   "rule": {
+    "name": "Card numbers in responses",
+    "kind": "raw",
+    "action": "log",
+    "params": {
+     "seclang": "SecResponseBodyMimeType text/plain text/html text/xml application/json application/xml\nSecAction \"id:10725,phase:1,pass,nolog,t:none,ctl:responseBodyAccess=On,ctl:ruleRemoveById=959100\"\nSecRule RESPONSE_BODY \"@rx (?:\\b(?:4[0-9]{3}|5[1-5][0-9]{2}|2(?:2[2-9][0-9]|[3-6][0-9]{2}|7[01][0-9]|720)|6011|65[0-9]{2}|35(?:2[89]|[3-8][0-9]))(?:[ -][0-9]{4}){3}\\b|\\b3[47][0-9]{2}[ -][0-9]{6}[ -][0-9]{5}\\b|(?i:(?:card|cc|credit)[_ -]?(?:number|num|no)|\\bpan)\\W{1,4}(?:4[0-9]{15}|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\\b)\" \"id:10726,phase:4,deny,status:403,t:none,log,msg:'Payment card number in a response',tag:'castilo-bank',tag:'attack-disclosure',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "dlp-debug-pages-dumps",
+   "released": "2026-12-08",
+   "cat": "Data leak prevention",
+   "sev": "medium",
+   "title": "Debug pages, stack traces and database dumps in responses",
+   "summary": "LOG FIRST: flags Python, Node.js and Go stack traces, Django / Laravel / Rails debug pages and SQL dump files in responses.",
+   "details": "<p>Debug pages show source code, settings and sometimes passwords. The OWASP CRS response rules cover SQL, PHP, Java and IIS errors; this entry adds what they miss:</p><ul><li>Python tracebacks and the Django <code>DEBUG = True</code> page;</li><li>Node.js stack frames;</li><li>Go panics (<code>goroutine 1 [running]</code>);</li><li>Laravel (Whoops / Ignition) and Rails debug pages;</li><li>MySQL and PostgreSQL dump files.</li></ul><p>Response inspection works as described in \"Secrets in responses\".</p>",
+   "fp": "Tutorial or documentation pages that show sample stack traces.",
+   "refs": [
+    {
+     "t": "OWASP WSTG - Testing for improper error handling",
+     "u": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/08-Testing_for_Error_Handling/01-Testing_For_Improper_Error_Handling"
+    }
+   ],
+   "rule": {
+    "name": "Debug pages and dumps in responses",
+    "kind": "raw",
+    "action": "log",
+    "params": {
+     "seclang": "SecResponseBodyMimeType text/plain text/html text/xml application/json application/xml\nSecAction \"id:10727,phase:1,pass,nolog,t:none,ctl:responseBodyAccess=On,ctl:ruleRemoveById=959100\"\nSecRule RESPONSE_BODY \"@rx (?:Traceback \\(most recent call last\\):|seeing this error because you have <code>DEBUG = True|goroutine [0-9]+ \\[running\\]:|\\n\\s+at (?:Object\\.<anonymous>|Module\\._compile|process\\.processTicksAndRejections) \\(|Whoops, looks like something went wrong|Illuminate\\\\(?:Database|Foundation|Routing)\\\\|ActionController::RoutingError|ActiveRecord::StatementInvalid|-- MySQL dump [0-9]|-- PostgreSQL database dump|-- Dumped from database version)\" \"id:10728,phase:4,deny,status:403,t:none,log,msg:'Debug page, stack trace or dump in a response',tag:'castilo-bank',tag:'attack-disclosure',severity:'ERROR'\""
     }
    }
   },

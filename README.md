@@ -41,6 +41,23 @@ The **private key is never in this repository.** Keep `argon-bank-signing.key` o
 
 You can also edit `rules-bank.json` by hand, then run `check` and `sign`.
 
+## Every entry must be unique (since 1.30.30)
+
+`check`, `add` and `sign` refuse the file when:
+
+- a CVE is already covered by another entry (extend that entry instead);
+- the same pattern - a rule and the rules chained to it - appears in two entries;
+- a rule id falls in the OWASP CRS range (900000-999999) or Coraza's recommended configuration (200000-200099);
+- a pattern is copied from the OWASP Core Rule Set (compared with the CRS rules folder: `--crs DIR`, `ARGON_CRS_DIR`,
+  or `/usr/share/modsecurity-crs/rules` when present). The CRS already runs on every website.
+
+Use rule ids 10001-10899 for CastiloLAB entries (10900-10999 are for each WAF's *My rules*).
+
+Entries whose `rule.action` is `log` are added in log-only mode; keep `deny` inside the SecLang so that *Block* works when
+the administrator switches.
+
+Vulnerabilities without a reliable public request pattern go on the [watch list](WATCHLIST.md), not into the feed.
+
 ## Entry format
 
 ```jsonc
