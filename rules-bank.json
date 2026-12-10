@@ -1,7 +1,7 @@
 {
  "format": "argon-waf-rules-bank",
  "version": 1,
- "published": "2026-12-08T12:36:42Z",
+ "published": "2026-12-10T07:08:47Z",
  "entries": [
   {
    "id": "cve-2021-44228-log4shell",
@@ -1797,6 +1797,193 @@
     "action": "deny",
     "params": {
      "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)^/(?:swagger(?:-ui)?(?:/|\\.html|\\.json|$)|api-docs|v[23]/api-docs|openapi\\.(?:json|ya?ml))\" \"id:10602,phase:1,deny,status:403,t:none,log,msg:'API documentation requested',tag:'castilo-bank',tag:'attack-disclosure',severity:'WARNING'\""
+    }
+   }
+  },
+  {
+   "id": "webshell-run-from-uploads",
+   "reported": "2020-04-22",
+   "released": "2026-12-10",
+   "cat": "Web shells and backdoors",
+   "sev": "critical",
+   "title": "Script run from an upload or media folder",
+   "summary": "Blocks requests for .php, .jsp, .aspx and other script files inside upload, media, image, cache and temp folders.",
+   "details": "<p>The usual way into a website is to upload a web shell through a weak upload form - as a picture, an attachment or a theme file - and then open it in the browser. Upload and media folders only ever hold pictures and documents; a script running from there is almost always a web shell.</p><p>The rule refuses script files (.php, .phtml, .phar, .jsp, .aspx, .ashx, .cgi, .pl ...) under <code>/uploads/</code>, <code>/wp-content/uploads/</code>, <code>/media/</code>, <code>/images/</code>, <code>/files/</code>, <code>/attachments/</code>, <code>/tmp/</code> and <code>/cache/</code>.</p><p><b>Real fix:</b> the web server should never run scripts from upload folders (for PHP: no handler for that folder).</p>",
+   "fp": "An application that keeps real scripts in a folder called cache, files or images - add an exception for that path.",
+   "refs": [
+    {
+     "t": "MITRE ATT&CK T1505.003 Web Shell",
+     "u": "https://attack.mitre.org/techniques/T1505/003/"
+    },
+    {
+     "t": "CISA / NSA: detect and prevent web shell malware",
+     "u": "https://media.defense.gov/2020/Jun/09/2002313081/-1/-1/0/CSI-DETECT-AND-PREVENT-WEB-SHELL-MALWARE-20200422.PDF"
+    }
+   ],
+   "rule": {
+    "name": "Script in an upload / media folder",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)/(?:wp-content/uploads|uploads?|media|images?|img|files|attachments?|tmp|temp|cache|storage/app/public)/(?:[^/]*/)*[^/]+\\.(?:php[0-9s]?|phtml|phar|pht|jspx?|aspx?|ashx|asmx|cer|cgi|pl)$\" \"id:10729,phase:1,deny,status:403,t:none,t:urlDecodeUni,t:normalizePath,log,msg:'Script run from an upload / media folder (web shell)',tag:'castilo-bank',tag:'attack-webshell',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "webshell-known-file-names",
+   "reported": "2020-04-22",
+   "released": "2026-12-10",
+   "cat": "Web shells and backdoors",
+   "sev": "high",
+   "title": "Well-known web-shell file names",
+   "summary": "Blocks requests for the file names of common web shells: c99, r57, WSO, b374k, Alfa, IndoXploit, Leaf mailer and more.",
+   "details": "<p>Attackers scan for web shells that other attackers left behind, and their own uploads keep the tool's default name. The rule refuses script files named after the common kits - <code>c99</code>, <code>c100</code>, <code>r57</code>, <code>wso</code>, <code>b374k</code>, <code>alfa</code>, <code>indoxploit</code>, <code>marijuana</code>, <code>priv8</code>, <code>0byte</code>, <code>leafmailer</code>, <code>xleet</code>, <code>symlink</code>, <code>webshell</code>, <code>shell</code>, <code>cmd</code> - in any folder. Also <code>adminer</code>, a single-file database tool that must never be reachable from the internet.</p>",
+   "fp": "A real page called shell.php or cmd.php (unusual) - add an exception for it.",
+   "refs": [
+    {
+     "t": "MITRE ATT&CK T1505.003 Web Shell",
+     "u": "https://attack.mitre.org/techniques/T1505/003/"
+    }
+   ],
+   "rule": {
+    "name": "Web-shell file names",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)/(?:c99|c100|r57|wso[0-9.]*|b374k|alfa(?:shell)?|indoxploit|madspot|marijuana|priv8|0byte|shell[xz]?|webshell|cmd|leaf(?:mailer)?|xleet|sym(?:link)?|adminer-?[0-9.]*)\\.(?:php[0-9]?|phtml|jspx?|aspx?)$\" \"id:10730,phase:1,deny,status:403,t:none,t:urlDecodeUni,log,msg:'Request for a well-known web-shell file name',tag:'castilo-bank',tag:'attack-webshell',severity:'WARNING'\""
+    }
+   }
+  },
+  {
+   "id": "webshell-antsword-chopper-loader",
+   "reported": "2019-06-01",
+   "released": "2026-12-10",
+   "cat": "Web shells and backdoors",
+   "sev": "critical",
+   "title": "AntSword / China Chopper loader in a request",
+   "summary": "Blocks the code that AntSword and China Chopper send to a planted one-line shell (it hides errors and removes the time limit first).",
+   "details": "<p>China Chopper and its successor AntSword control a one-line shell such as <code>&lt;?php @eval($_POST['x']);?&gt;</code>. Every command they send starts with the same preamble - <code>@ini_set(\"display_errors\",\"0\");@set_time_limit(0);</code> - before the real work. Seeing it in a request means somebody is already driving a shell on the website.</p><p>Also covers the Godzilla and Behinder variant that starts with <code>@error_reporting(0);</code> followed by <code>session_start()</code>.</p>",
+   "fp": "None - no application sends PHP code like this.",
+   "refs": [
+    {
+     "t": "MITRE ATT&CK T1505.003 Web Shell",
+     "u": "https://attack.mitre.org/techniques/T1505/003/"
+    },
+    {
+     "t": "AntSword (GitHub)",
+     "u": "https://github.com/AntSwordProject/antSword"
+    }
+   ],
+   "rule": {
+    "name": "AntSword / China Chopper loader",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule ARGS|REQUEST_BODY \"@rx (?i)(?:@ini_set\\s*\\(\\s*[\\x22\\x27]display_errors[\\x22\\x27]\\s*,\\s*[\\x22\\x27]0[\\x22\\x27]\\s*\\)\\s*;\\s*@set_time_limit\\s*\\(\\s*0\\s*\\)|@error_reporting\\s*\\(\\s*0\\s*\\)\\s*;\\s*session_start\\s*\\(\\s*\\)\\s*;)\" \"id:10731,phase:2,deny,status:403,t:none,multiMatch,t:urlDecodeUni,t:base64DecodeExt,log,msg:'AntSword / China Chopper shell loader',tag:'castilo-bank',tag:'attack-webshell',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "webshell-bare-command-parameter",
+   "reported": "2020-04-22",
+   "released": "2026-12-10",
+   "cat": "Web shells and backdoors",
+   "sev": "high",
+   "title": "Bare system command in a cmd / exec parameter",
+   "summary": "Blocks a parameter called cmd, command, exec, execute, shell or run whose whole value is a reconnaissance command (whoami, id, uname -a, net user ...).",
+   "details": "<p>Simple web shells take the command in a parameter - <code>shell.php?cmd=whoami</code>. The OWASP command-injection rules look for commands glued to other text with ; | or &amp;&amp;; a bare <code>whoami</code> or <code>id</code> as the whole value is not an injection, it is a shell being used. This rule catches the first commands every intruder runs: <code>whoami</code>, <code>id</code>, <code>uname -a</code>, <code>hostname</code>, <code>pwd</code>, <code>ls -la</code>, <code>ipconfig /all</code>, <code>net user</code>, <code>systeminfo</code>, <code>cat /etc/passwd</code>.</p>",
+   "fp": "None in practice - a field called cmd holding exactly 'whoami' is not something forms send.",
+   "refs": [
+    {
+     "t": "MITRE ATT&CK T1505.003 Web Shell",
+     "u": "https://attack.mitre.org/techniques/T1505/003/"
+    }
+   ],
+   "rule": {
+    "name": "Bare command in cmd / exec",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule ARGS:cmd|ARGS:command|ARGS:exec|ARGS:execute|ARGS:shell|ARGS:run \"@rx (?i)^\\s*(?:whoami|id|uname(?:\\s+-a)?|hostname|pwd|ls(?:\\s+-la?)?|dir|ipconfig(?:\\s+/all)?|ifconfig|net\\s+user|systeminfo|cat\\s+/etc/(?:passwd|shadow|hosts|issue))\\s*$\" \"id:10732,phase:2,deny,status:403,t:none,t:urlDecodeUni,log,msg:'Web-shell command parameter (reconnaissance command)',tag:'castilo-bank',tag:'attack-webshell',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "webshell-command-output-response",
+   "reported": "2020-04-22",
+   "released": "2026-12-10",
+   "cat": "Web shells and backdoors",
+   "sev": "critical",
+   "title": "Command output in a script page's answer (log first)",
+   "summary": "Logs answers of .php / .jsp / .aspx pages that contain the output of the id or uname -a commands - a shell already at work.",
+   "details": "<p>The last line of defence: when a planted shell answers, the page contains what the command printed - for example <code>uid=33(www-data) gid=33(www-data)</code> or <code>Linux web1 6.8.0-45-generic #45-Ubuntu SMP</code>. No real page shows that. The rule reads the answers of script pages only (not pictures, styles or downloads).</p><p>Starts as <b>Log</b>: the critical alert tells you which file is the shell. Switch it to Block once it has run quietly for a while.</p>",
+   "fp": "A server-status or diagnostics page that prints id / uname output on purpose.",
+   "refs": [
+    {
+     "t": "MITRE ATT&CK T1505.003 Web Shell",
+     "u": "https://attack.mitre.org/techniques/T1505/003/"
+    },
+    {
+     "t": "CISA / NSA: detect and prevent web shell malware",
+     "u": "https://media.defense.gov/2020/Jun/09/2002313081/-1/-1/0/CSI-DETECT-AND-PREVENT-WEB-SHELL-MALWARE-20200422.PDF"
+    }
+   ],
+   "rule": {
+    "name": "Command output in a script page (log first)",
+    "kind": "raw",
+    "action": "log",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)\\.(?:php[0-9s]?|phtml|phar|pht|jspx?|aspx?|ashx|asmx|cer|cgi|pl)$\" \"id:10733,phase:1,pass,nolog,t:none,ctl:responseBodyAccess=On,ctl:ruleRemoveById=959100\"\nSecResponseBodyMimeType text/plain text/html application/json\nSecRule RESPONSE_BODY \"@rx (?:uid=[0-9]{1,6}\\([a-z_][a-z0-9_\\-]{0,31}\\)\\s+gid=[0-9]{1,6}\\(|Linux\\s+\\S+\\s+[0-9]+\\.[0-9]+\\.[0-9]+\\S*\\s+#[0-9]+\\S*\\s+SMP)\" \"id:10734,phase:4,deny,status:403,t:none,log,msg:'Command output in the answer of a script page (web shell at work)',tag:'castilo-bank',tag:'attack-webshell',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "webshell-upload-jsp-asp",
+   "reported": "2020-04-22",
+   "released": "2026-12-10",
+   "cat": "Web shells and backdoors",
+   "sev": "critical",
+   "title": "JSP, ASP.NET and CGI script uploads",
+   "summary": "Blocks file uploads named .jsp, .jspx, .asp, .aspx, .ashx, .asmx, .asa, .cer, .shtml, .cgi or .war - also hidden behind a second extension.",
+   "details": "<p>The OWASP rules block PHP file uploads. Java and Windows servers are taken over the same way with JSP and ASP.NET shells, and a <code>.war</code> file deploys a whole application on Tomcat. The rule refuses those names in uploads, including tricks such as <code>photo.jsp.png</code>, <code>shell.aspx;.jpg</code> and a trailing space.</p>",
+   "fp": "An application that lets administrators upload .war or .aspx files on purpose - limit that page with an exception.",
+   "refs": [
+    {
+     "t": "MITRE ATT&CK T1505.003 Web Shell",
+     "u": "https://attack.mitre.org/techniques/T1505/003/"
+    }
+   ],
+   "rule": {
+    "name": "JSP / ASP / CGI upload",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule FILES|FILES_NAMES \"@rx (?i)\\.(?:jspx?|aspx?|ashx|asmx|asa|cer|shtml?|cgi|war)(?:[.;\\s]|$)\" \"id:10735,phase:2,deny,status:403,t:none,t:urlDecodeUni,log,msg:'Upload of a JSP / ASP.NET / CGI script (web shell)',tag:'castilo-bank',tag:'attack-webshell',severity:'CRITICAL'\""
+    }
+   }
+  },
+  {
+   "id": "webshell-config-file-upload",
+   "reported": "2020-04-22",
+   "released": "2026-12-10",
+   "cat": "Web shells and backdoors",
+   "sev": "critical",
+   "title": "Server-configuration file uploads (.htaccess, .user.ini, web.config)",
+   "summary": "Blocks uploads named .htaccess, .user.ini, php.ini or web.config - used to make an upload folder run scripts.",
+   "details": "<p>When the server refuses to run scripts from the upload folder, attackers upload a configuration file into that folder first: an <code>.htaccess</code> or <code>web.config</code> that turns script handling back on, or a <code>.user.ini</code> with <code>auto_prepend_file</code> that adds their code to every PHP page. No normal upload has these names.</p>",
+   "fp": "None - configuration files are never uploaded through a website.",
+   "refs": [
+    {
+     "t": "MITRE ATT&CK T1505.003 Web Shell",
+     "u": "https://attack.mitre.org/techniques/T1505/003/"
+    }
+   ],
+   "rule": {
+    "name": "Server-config upload",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule FILES|FILES_NAMES \"@rx (?i)(?:^|[/\\\\])(?:\\.htaccess|\\.htpasswd|\\.user\\.ini|php\\.ini|web\\.config)\\s*$\" \"id:10736,phase:2,deny,status:403,t:none,t:urlDecodeUni,log,msg:'Upload of a server-configuration file (.htaccess / web.config / .user.ini)',tag:'castilo-bank',tag:'attack-webshell',severity:'CRITICAL'\""
     }
    }
   }

@@ -35,3 +35,10 @@ Coraza fills `REQUEST_BODY` only for URL-encoded bodies (and the `raw` processor
 `ARGS` (`json.*`), XML bodies only as `XML:/*` text and attribute values. The older bank entry `inj-xxe` (rule 10503) targets
 `REQUEST_BODY` and therefore does not see `text/xml` / `application/xml` bodies. New entries in 1.30.30 target `ARGS` for JSON
 APIs for this reason.
+
+## Web shells and backdoors (1.30.34, change 116)
+Seven entries, category "Web shells and backdoors" (ids 10729-10736): scripts run from upload / media folders, well-known
+web-shell file names, AntSword / China Chopper / Godzilla loaders, bare reconnaissance commands in cmd / exec parameters,
+command output in a script page's answer (log first), JSP / ASP.NET / CGI uploads, server-configuration uploads. The OWASP
+CRS already covers known shell pages in responses (RESPONSE-955) and PHP code in parameters (933xxx); none of these
+patterns repeats a CRS pattern (bank-sign check). Feed: 71 entries, signed 2026-12-10.
