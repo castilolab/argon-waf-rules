@@ -1,10 +1,10 @@
 {
  "product": "argon-waf",
- "version": "1.30.53",
- "url": "https://github.com/castilolab/argon-waf-rules/releases/download/v1.30.53/argon-waf.zip",
- "sha256": "edbc79cf425f2b59de215e16ba6e217bd137b46df8f8f376f96198b63810b2ad",
+ "version": "1.30.54",
+ "url": "https://github.com/castilolab/argon-waf-rules/releases/download/v1.30.54/argon-waf.zip",
+ "sha256": "cc0f150de2243699ae739a03385716e53de5ab189632136be0ad85ba8a899e23",
  "size": 3792186,
  "security": false,
  "published": "2026-12-22",
- "notes": "Argon WAF 1.30.53\n- Software behind your websites: Argon detects what each backend runs (Drupal, Tomcat, Jetty, WordPress, Apache, nginx, PHP and more).\n- Exploited software now says which of your websites are affected, and offers a rules-bank shield for exactly those websites.\n- CISA alerts name the affected websites; software you do not run gets a low-priority note."
+ "notes": "Argon WAF 1.30.54\n- Custom rules are named \"Argon rule ...\" in Security events and the WAF log (was \"Castilo rule\").\n- Download names use argon-waf (recovery codes, rules export, insights actions, waiting-room report)."
 }
