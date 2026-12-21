@@ -1,10 +1,10 @@
 {
  "product": "argon-waf",
- "version": "1.30.52",
- "url": "https://github.com/castilolab/argon-waf-rules/releases/download/v1.30.52/argon-waf.zip",
- "sha256": "a65c7a048940d9a54ebea449d2ba7c6e8c640047d41ef331f9f587569f79c049",
- "size": 3781367,
+ "version": "1.30.53",
+ "url": "https://github.com/castilolab/argon-waf-rules/releases/download/v1.30.53/argon-waf.zip",
+ "sha256": "edbc79cf425f2b59de215e16ba6e217bd137b46df8f8f376f96198b63810b2ad",
+ "size": 3792186,
  "security": false,
- "published": "2026-12-21",
- "notes": "Argon WAF 1.30.52\n- Own vulnerabilities: CVEs in Argon's own software, tracked and notified with eight fields (incl. exploited in the wild).\n- Safe self-updates: signed releases, snapshot first, automatic rollback; WAF engine self-healing.\n- Shadow rules: a rule on trial is promoted only if it matched no real visitor.\n- Bandwidth priority: management first, own groups, campaign limits, safety switch."
+ "published": "2026-12-22",
+ "notes": "Argon WAF 1.30.53\n- Software behind your websites: Argon detects what each backend runs (Drupal, Tomcat, Jetty, WordPress, Apache, nginx, PHP and more).\n- Exploited software now says which of your websites are affected, and offers a rules-bank shield for exactly those websites.\n- CISA alerts name the affected websites; software you do not run gets a low-priority note."
 }
