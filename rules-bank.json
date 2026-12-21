@@ -1,7 +1,7 @@
 {
  "format": "argon-waf-rules-bank",
  "version": 1,
- "published": "2026-12-10T07:08:47Z",
+ "published": "2026-12-21T06:24:56Z",
  "entries": [
   {
    "id": "cve-2021-44228-log4shell",
@@ -1986,6 +1986,64 @@
      "seclang": "SecRule FILES|FILES_NAMES \"@rx (?i)(?:^|[/\\\\])(?:\\.htaccess|\\.htpasswd|\\.user\\.ini|php\\.ini|web\\.config)\\s*$\" \"id:10736,phase:2,deny,status:403,t:none,t:urlDecodeUni,log,msg:'Upload of a server-configuration file (.htaccess / web.config / .user.ini)',tag:'castilo-bank',tag:'attack-webshell',severity:'CRITICAL'\""
     }
    }
+  },
+  {
+   "id": "cve-2025-55182-react2shell",
+   "reported": "2025-12-03",
+   "cat": "Virtual patches (CVE)",
+   "sev": "critical",
+   "title": "React Server Components remote code execution - React2Shell (CVE-2025-55182)",
+   "summary": "Blocks POST requests whose form fields or body carry React Flight references to __proto__, constructor or prototype.",
+   "details": "<p>React2Shell is an unsafe-deserialization flaw in the React Server Components Flight protocol (React 19.0 to 19.2.0, and Next.js and other frameworks built on it). One unauthenticated POST - usually multipart, often with a <code>Next-Action</code> header - runs code on the server. The exploit chains Flight references such as <code>$1:__proto__:then</code> and <code>$1:constructor:constructor</code>; normal Server Component traffic never references these properties.</p><p>It is exploited at scale, including by AI-assisted mass scanners (the Bissa scanner). Update React and Next.js; this rule protects unpatched sites meanwhile.</p>",
+   "fp": "None expected: legitimate React Server Components requests never reference __proto__, constructor or prototype through Flight $-references.",
+   "refs": [
+    {
+     "t": "CVE-2025-55182 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2025-55182"
+    },
+    {
+     "t": "Elastic: React2Shell exploitation attempt",
+     "u": "https://www.elastic.co/docs/reference/security/prebuilt-rules/rules/network/initial_access_react_server_components_rce_attempt"
+    },
+    {
+     "t": "Microsoft: Azure WAF mitigation for CVE-2025-55182",
+     "u": "https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/-/4475291"
+    }
+   ],
+   "rule": {
+    "name": "React2Shell RSC Flight payload (CVE-2025-55182)",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_METHOD \"@streq POST\" \"id:10737,phase:2,deny,status:403,t:none,log,msg:'React2Shell RSC Flight payload (CVE-2025-55182)',tag:'castilo-bank',tag:'attack-rce',severity:'CRITICAL',chain\"\n  SecRule ARGS|ARGS_NAMES|REQUEST_BODY \"@rx \\$[@A-Za-z]?[0-9a-fA-F]*:(?:__proto__|constructor|prototype)(?::|\\b)\" \"t:none,t:urlDecodeUni\""
+    }
+   },
+   "released": "2026-12-21"
+  },
+  {
+   "id": "scanner-bissa",
+   "reported": "2026-04-22",
+   "cat": "Bots and scanners",
+   "sev": "high",
+   "title": "Bissa scanner (AI-assisted mass exploitation)",
+   "summary": "Blocks the Bissa scanner by its multipart boundary (bissa_cve_boundary) or its bissa-* user agent.",
+   "details": "<p>The Bissa scanner is an AI-assisted platform that mass-exploits internet-facing sites - mainly React2Shell (CVE-2025-55182) - and harvests credentials; investigators counted more than 900 compromised organisations. Its probes usually fake the user agent (Mozilla/5.0, Python aiohttp) but keep the multipart boundary <code>bissa_cve_boundary</code>; newer builds also announce themselves as <code>bissa-nemesiis</code>.</p><p>The React2Shell rule stops the payload itself; this rule stops the tool before it tries anything else.</p>",
+   "fp": "None - no legitimate software uses these names.",
+   "refs": [
+    {
+     "t": "The DFIR Report: Bissa scanner exposed",
+     "u": "https://thedfirreport.com/2026/04/22/bissa-scanner-exposed-ai-assisted-mass-exploitation-and-credential-harvesting/"
+    }
+   ],
+   "rule": {
+    "name": "Bissa scanner",
+    "kind": "raw",
+    "action": "deny",
+    "params": {
+     "seclang": "SecRule REQUEST_HEADERS:Content-Type|REQUEST_HEADERS:User-Agent \"@rx (?i)(?:boundary=-*bissa|^bissa[-_/])\" \"id:10738,phase:1,deny,status:403,t:none,log,msg:'Bissa scanner (AI-assisted mass exploitation)',tag:'castilo-bank',tag:'automation-scanner',severity:'ERROR'\""
+    }
+   },
+   "released": "2026-12-21"
   }
  ]
 }
