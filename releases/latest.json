@@ -1,10 +1,10 @@
 {
  "product": "argon-waf",
- "version": "1.30.54",
- "url": "https://github.com/castilolab/argon-waf-rules/releases/download/v1.30.54/argon-waf.zip",
- "sha256": "cc0f150de2243699ae739a03385716e53de5ab189632136be0ad85ba8a899e23",
- "size": 3792186,
+ "version": "1.30.55",
+ "url": "https://github.com/castilolab/argon-waf-rules/releases/download/v1.30.55/argon-waf.zip",
+ "sha256": "6157e77175ce03af197af428e7532a4a7ab55de555b4c7c8cec1727fc123be98",
+ "size": 3792448,
  "security": false,
  "published": "2026-12-22",
- "notes": "Argon WAF 1.30.54\n- Custom rules are named \"Argon rule ...\" in Security events and the WAF log (was \"Castilo rule\").\n- Download names use argon-waf (recovery codes, rules export, insights actions, waiting-room report)."
+ "notes": "Argon WAF 1.30.55\n- Custom rules are named \"Argon rule ...\" in Security events, alerts and the WAF log (was \"Castilo rule\"), including events stored before the upgrade.\n- Download names use argon-waf."
 }
