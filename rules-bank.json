@@ -1,7 +1,7 @@
 {
  "format": "argon-waf-rules-bank",
  "version": 1,
- "published": "2026-12-21T06:24:56Z",
+ "published": "2026-12-21T07:20:48Z",
  "entries": [
   {
    "id": "cve-2021-44228-log4shell",
@@ -2044,6 +2044,82 @@
     }
    },
    "released": "2026-12-21"
+  },
+  {
+   "id": "cve-2024-38474-apache-rewrite-qmark",
+   "reported": "2024-07-01",
+   "cat": "Virtual patches (CVE)",
+   "sev": "critical",
+   "title": "Apache mod_rewrite encoded question mark (CVE-2024-38474)",
+   "summary": "Blocks an encoded question mark (%3F) in the URL path - the trick that makes Apache mod_rewrite run scripts or reveal files it should not.",
+   "details": "<p>Apache HTTP Server 2.4.59 and older decode <code>%3F</code> in mod_rewrite back-references, so a crafted path is split into a different file and query - reaching scripts in restricted folders or source files. CISA added it to the exploited list on 2026-12-16. Fixed in Apache 2.4.60.</p><p>Starts in <b>log-only</b> mode: a few applications put <code>%3F</code> in paths on purpose. Check the Security events, then switch it to Block.</p>",
+   "fp": "Rare: applications that put an encoded question mark inside the path (not the query string).",
+   "refs": [
+    {
+     "t": "CVE-2024-38474 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2024-38474"
+    },
+    {
+     "t": "Apache HTTP Server 2.4 vulnerabilities",
+     "u": "https://httpd.apache.org/security/vulnerabilities_24.html"
+    },
+    {
+     "t": "CISA Known Exploited Vulnerabilities",
+     "u": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    }
+   ],
+   "rule": {
+    "name": "Apache mod_rewrite encoded ? (CVE-2024-38474)",
+    "kind": "raw",
+    "action": "log",
+    "params": {
+     "seclang": "SecRule REQUEST_URI_RAW \"@rx ^[^?#]*%(?:25)?3[fF]\" \"id:10739,phase:1,deny,status:403,t:none,log,msg:'Encoded question mark in the URL path - Apache mod_rewrite (CVE-2024-38474)',tag:'castilo-bank',tag:'attack-protocol',severity:'CRITICAL'\""
+    }
+   },
+   "released": "2026-12-21"
+  },
+  {
+   "id": "drupal-jsonapi-off",
+   "reported": "2026-12-16",
+   "cat": "Access control",
+   "sev": "high",
+   "title": "Drupal JSON:API off (shields CVE-2026-154269)",
+   "summary": "Blocks the Drupal /jsonapi endpoint on websites that do not use it.",
+   "details": "<p>CVE-2026-154269 (SA-CORE-2026-020) is an access-check flaw in Drupal core's JSON:API module, exploited in the wild: the attack looks like ordinary JSON:API queries, so no pattern rule can tell it apart. Update Drupal to 11.5.1, 11.4.15 or 10.6.24.</p><p>Meanwhile, if nothing uses JSON:API on a website (no decoupled front end, no mobile app, no integration), this rule switches the endpoint off from outside. Sites without the JSON:API module are not affected. Starts in <b>log-only</b> mode: if the Security events show genuine use, do not switch it to Block.</p>",
+   "fp": "Any legitimate use of JSON:API on that website - a decoupled front end, a mobile app or an integration.",
+   "refs": [
+    {
+     "t": "Drupal SA-CORE-2026-020",
+     "u": "https://www.drupal.org/sa-core-2026-020"
+    },
+    {
+     "t": "CVE-2026-154269 (NVD)",
+     "u": "https://nvd.nist.gov/vuln/detail/CVE-2026-154269"
+    }
+   ],
+   "rule": {
+    "name": "Drupal JSON:API off",
+    "kind": "raw",
+    "action": "log",
+    "params": {
+     "seclang": "SecRule REQUEST_FILENAME \"@rx (?i)^(?:/[a-z]{2}(?:-[a-z]{2,4})?)?/jsonapi(?:/|$)\" \"id:10740,phase:1,deny,status:403,t:none,t:urlDecodeUni,log,msg:'Drupal JSON:API is switched off on this website',tag:'castilo-bank',tag:'attack-generic',severity:'ERROR'\""
+    }
+   },
+   "released": "2026-12-21"
+  }
+ ],
+ "watch": [
+  {
+   "cve": "CVE-2026-154269",
+   "product": "Drupal core JSON:API",
+   "why": "an access-check flaw: the attack looks like ordinary JSON:API queries",
+   "do": "update Drupal to 11.5.1, 11.4.15 or 10.6.24; sites without JSON:API are not affected. If no app uses JSON:API, apply the bank rule 'Drupal JSON:API off'."
+  },
+  {
+   "cve": "CVE-2023-45648",
+   "product": "Apache Tomcat",
+   "why": "request smuggling through invalid trailer headers, which arrive after the body and are not visible to WAF rules",
+   "do": "update Tomcat to 11.0.0-M12, 10.1.14, 9.0.81 or 8.5.94 (or later)"
   }
  ]
 }
