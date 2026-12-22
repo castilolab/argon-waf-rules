@@ -1,10 +1,10 @@
 {
  "product": "argon-waf",
- "version": "1.30.57",
- "url": "https://github.com/castilolab/argon-waf-rules/releases/download/v1.30.57/argon-waf.zip",
- "sha256": "fb247f4a4d1c7e42266caf7548233bc15ec644fe6058096ca73fdd3ff0941b6f",
- "size": 3793688,
- "security": false,
+ "version": "1.30.58",
+ "url": "https://github.com/castilolab/argon-waf-rules/releases/download/v1.30.58/argon-waf.zip",
+ "sha256": "bc0d3a4ed33a06c4926eb7f73c8e27bb12f7c06ab0f5a3766fe7e6f030ee2740",
+ "size": 3813572,
+ "security": true,
  "published": "2026-12-22",
- "notes": "Argon WAF 1.30.57\n- VPN before cloud: with VPN allowed and cloud blocked, VPN servers (which run in clouds) get through to the WAF rules.\n- Allow through country and network blocks: per-website list, still inspected by the WAF.\n- Includes 1.30.53-1.30.56."
+ "notes": "Argon WAF 1.30.58\n- Bans reach visitors behind Cloudflare / a trusted proxy (403 page with a reference).\n- Central log: one timeline of every non-SSH security and traffic event; PASSED/BLOCKED with reason, rules, policy, ban status and first ban; AW- reference numbers and Find a reference; CSV/JSON export; daily hash-chain seals with Verify.\n- Includes 1.30.53-1.30.57."
 }
