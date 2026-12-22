@@ -1,2 +1,2 @@
 # Argon WAF release signature (Ed25519, base64)
-l+8QwPJ6rvonaadHru3Bn4lc2T0T92tuAwNkH+50ze12K7ZQEezXbwyZLlgVooIjaFCFIGRT//wjQZuusPYgDg==
+mezrBQAw5fFunMQQuaRjMxAI1kcOJVOeFoo9V5Oe054A5j2AOnnL8LRlHg2ISpX5WLgVn9GbmCpKNPnlKQ3GBw==
